@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Bilişim Teknolojileri - Etkileşimli Yazılı Denemesi</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* daha iyi sürükleme hissi, ancak metin seçilebilir */
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #eef2fa;
+            margin: 0;
+            padding: 20px;
+            color: #1e2f3d;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.15);
+            overflow: hidden;
+            padding: 20px 25px 40px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            text-align: center;
+            margin: 0 0 5px;
+            color: #005f8c;
+        }
+        .sub {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #2c6e9e;
+            border-bottom: 2px solid #d4e2f0;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        /* kelime havuzu */
+        .word-pool {
+            background: #fef7e0;
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin: 10px 0 25px;
+            border: 2px solid #ffb74d;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .drag-word {
+            background: #fff3e0;
+            border: 2px solid #f39c12;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: grab;
+            transition: 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+        .drag-word:active { cursor: grabbing; }
+        .drag-word.dragging { opacity: 0.4; }
+        .drag-word.hidden-word { display: none; }  /* doğru cevap verildiğinde gizle */
+
+        /* boşluk doldurma alanları */
+        .fill-blank {
+            display: inline-block;
+            min-width: 130px;
+            background: #fef5e8;
+            border: 2px dashed #f4a261;
+            border-radius: 30px;
+            padding: 8px 16px;
+            margin: 0 6px;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.15s;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        .fill-blank.dropped-correct {
+            background: #c8e6d9;
+            border-color: #2e7d64;
+            color: #145c40;
+        }
+        .fill-blank.dropped-wrong {
+            background: #ffe0db;
+            border-color: #d9534f;
+            color: #b33;
+        }
+        .explanation {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #f8f9fc;
+            display: inline-block;
+        }
+        .question-card {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            border: 1px solid #dce9f2;
+        }
+        .question-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 12px;
+        }
+        .option {
+            background: #f2f6fc;
+            padding: 8px 18px;
+            border-radius: 40px;
+            border: 1px solid #cbdde9;
+            cursor: pointer;
+        }
+        .option.selected {
+            background: #1e6f9f;
+            border-color: #0a4b6e;
+            color: white;
+        }
+        .tf-buttons {
+            display: flex;
+            gap: 25px;
+            margin: 10px 0;
+        }
+        .tf-btn {
+            background: #eef2f5;
+            padding: 8px 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #b9cfdf;
+            transition: 0.1s;
+        }
+        .tf-btn.selected-true {
+            background: #2b7a4b;
+            color: white;
+            border-color: #1b5e3a;
+        }
+        .tf-btn.selected-false {
+            background: #b23c1c;
+            color: white;
+            border-color: #8b2c12;
+        }
+        .feedback {
+            margin-top: 12px;
+            padding: 8px 14px;
+            border-radius: 24px;
+            font-size: 0.85rem;
+            background: #f0f4fa;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0 15px;
+        }
+        button {
+            background: #2c6e9e;
+            border: none;
+            color: white;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        button:disabled { opacity: 0.5; cursor: default; }
+        .progress {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .section-title {
+            font-size: 1.4rem;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border-left: 5px solid #f4a261;
+            padding-left: 15px;
+        }
+        @media (max-width: 650px) {
+            .container { padding: 15px; }
+            .option { padding: 5px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📌 BİLİŞİM TEKNOLOJİLERİ VE YAZILIM</h1>
+    <div class="sub">2. DÖNEM 2. YAZILI DENEMESİ • MEB kazanım + kanıt açıklamalı</div>
+
+    <!-- Kelime havuzu (sadece boşluk doldurma sorularında görünür) -->
+    <div id="wordPoolWrapper" style="display: none;">
+        <div class="word-pool" id="dragWordsContainer"></div>
+        <p style="font-size:0.75rem; text-align:center;">✨ Kelimeyi boşluğa sürükleyin. Doğruysa havuzdan kaybolur, yanlışsa geri döner.</p>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="navigation">
+        <button id="prevBtn">◀ Önceki</button>
+        <span id="questionCounter" class="progress"></span>
+        <button id="nextBtn">Sonraki ▶</button>
+    </div>
+    <footer style="text-align:center; font-size:0.7rem; margin-top:15px;">Her soru için açıklama ve neden doğru/yanlış olduğu ders notuna göre verilmiştir.</footer>
+</div>
+
+<script>
+    // ---------- SORU BANKASI (ders notundan alıntı) ----------
+    // Çoktan seçmeli 1-20 (ders notuyla uyumlu)
+    const multipleChoice = [
+        { text: "mBlock programı aşağıdakilerden hangisi için kullanılmaz?", options: ["A) Kodlama öğrenme", "B) Oyun tasarlama", "C) Animasyon oluşturma", "D) Kelime işlemci hazırlama"], correct: "D", explanation: "Notta: mBlock; kodlama öğrenmek, oyun ve animasyon tasarlamak için kullanılır. Kelime işlemci amacı yoktur." },
+        { text: "Yeşil bayrak tıklandığında bloğunun görevi nedir?", options: ["A) Programı durdurur", "B) Programı başlatır", "C) Kuklayı siler", "D) Sahneyi değiştirir"], correct: "B", explanation: "Yeşil bayrak bloğu programı başlatır (not maddesi 3)." },
+        { text: "Kırmızı buton ne işe yarar?", options: ["A) Kukla ekler", "B) Arka plan değiştirir", "C) Kodları durdurur", "D) Kodları kaydeder"], correct: "C", explanation: "Kırmızı buton yazılan kodların durdurulmasını sağlar (not 2. madde)." },
+        { text: "Aşağıdakilerden hangisi bir kukla olabilir?", options: ["A) Kedi", "B) Araba", "C) Yılan", "D) Hepsi"], correct: "D", explanation: "Kukla; kedi, araba, yılan gibi karakter veya nesnelerdir (not 5. kukla açıklaması)." },
+        { text: "Arka plan neyi ifade eder?", options: ["A) Değişkenleri", "B) Oyunun geçtiği ortamı", "C) Kod bloklarını", "D) Sesleri"], correct: "B", explanation: "Arka plan (sahne): Kuklaların üzerinde bulunduğu görsel ortamdır (not 5)." },
+        { text: "'Eğer' bloğu ne zaman çalışır?", options: ["A) Şart doğruysa", "B) Şart yanlışsa", "C) Her zaman", "D) Hiçbir zaman"], correct: "A", explanation: "Eğer koşul bloğu, şart doğru olduğunda çalışır (not madde 4)." },
+        { text: "Aşağıdakilerden hangisi değişken olabilir?", options: ["A) Puan", "B) Süre", "C) Hız", "D) Hepsi"], correct: "D", explanation: "Puan, süre, hız gibi artıp azalan değerler için değişken oluşturulur (not 6)." },
+        { text: "Sürekli tekrarla bloğu ne yapar?", options: ["A) Bir kez çalışır", "B) Program kapanana kadar tekrar eder", "C) Kuklayı siler", "D) Arka planı değiştirir"], correct: "B", explanation: "Sürekli tekrarla bloğu program durdurulana kadar komutları tekrarlar (not 7)." },
+        { text: "Kuklayı tam ortaya götürmek için koordinatlar ne olmalıdır?", options: ["A) X=10 Y=10", "B) X=100 Y=100", "C) X=0 Y=0", "D) X=-10 Y=-10"], correct: "C", explanation: "Tam orta nokta (0,0) koordinatıdır (not 8)." },
+        { text: "Git bloğu ne sağlar?", options: ["A) Yavaş gitme", "B) Işınlanma", "C) Dönme", "D) Kaybolma"], correct: "B", explanation: "Git kodu anında ışınlanma sağlar; süzül ise süreli harekettir (not 9)." },
+        { text: "Süzül bloğu ne sağlar?", options: ["A) Kuklayı siler", "B) Gizler", "C) Belirli sürede hareket ettirir", "D) Döndürür"], correct: "C", explanation: "Süzül kodu belirtilen saniyede hareketi görünür yapar (not 9)." },
+        { text: "Paint uygulamasında kalemi inceltmek için hangi işlem yapılır?", options: ["A) +1 değiştir", "B) +2 değiştir", "C) -1 değiştir", "D) 0 yap"], correct: "C", explanation: "İnce iletisinde -1 değiştir yapılmalıdır (not 11)." },
+        { text: "Yürüyormuş gibi animasyon yapmak için ne yapılmalı?", options: ["A) Kuklayı silmeli", "B) Costume 2 seçmeli", "C) Arka plan değiştirmeli", "D) Değişken eklemeli"], correct: "B", explanation: "Costume 1 yerine costume 2 seçilerek yürüme animasyonu yapılır (not 10)." },
+        { text: "Bir algoritmanın ilk adımı genellikle nedir?", options: ["A) Bitir", "B) Başla", "C) Kaydet", "D) Çiz"], correct: "B", explanation: "Algoritma adım adım çözüm içerir ve ilk adım BAŞLA olur (not ekmek alma algoritması)." },
+        { text: "Yılan oyununda puan sürekli artması için hangi blok kullanılmalı?", options: ["A) Puanı 0 yap", "B) Puanı 1 yap", "C) Puanı 1 değiştir", "D) Puanı gizle"], correct: "C", explanation: "Puanı 1 değiştir bloğu puanı artırır. '1 yap' sabitler (not 16)." },
+        { text: "Otobüs örneğinde otobüs sağ kenara geldiğinde ne olur?", options: ["A) Kaybolur", "B) Durur", "C) Yeni sahne gelir", "D) Küçülür"], correct: "C", explanation: "Sağ kenara gelince yeni bir sahne gelir ve otobüs soldan devam eder (not 12)." },
+        { text: "İki sayıyı toplama programında yanlışlıkla hangi işlem yapılmıştı?", options: ["A) Çarpma", "B) Bölme", "C) Çıkarma", "D) Üs alma"], correct: "B", explanation: "Not 14: toplama yerine bölme hatası yapılmıştır." },
+        { text: "Üçgen çizmek için dönme açısı kaç derece olmalıdır?", options: ["A) 90°", "B) 180°", "C) 120°", "D) 60°"], correct: "C", explanation: "Üçgen için dış açı 120° dir (not 15)." },
+        { text: "Aşağıdakilerden hangisi algoritma örneğidir?", options: ["A) Ekmek alma adımları", "B) Resim çizme", "C) Müzik dinleme", "D) Kukla ekleme"], correct: "A", explanation: "Ekmek alma adımları adım adım çözüm içerdiği için algoritmadır (not 10)." },
+        { text: "mBlock hangi programlama türüne örnektir?", options: ["A) Blok tabanlı", "B) Metin tabanlı", "C) Makine dili", "D) İşletim sistemi"], correct: "A", explanation: "mBlock, blok tabanlı bir programlama ortamıdır." }
+    ];
+
+    // Doğru Yanlış (21-35) ders notu bazlı
+    const trueFalse = [
+        { text: "Yeşil bayrak programı başlatır.", correct: "D", explanation: "Yeşil buton/yeşil bayrak kodu çalıştırır (not 2. ve 3)." },
+        { text: "Kırmızı buton kodları çalıştırır.", correct: "Y", explanation: "Kırmızı buton kodları durdurur, çalıştırmaz." },
+        { text: "Kukla, kodlarla kontrol edilen karakterdir.", correct: "D", explanation: "Kukla mBlock'ta kodlarla yönlendirilen nesne/karakterdir (not 5)." },
+        { text: "Arka plan oyunun geçtiği ortamdır.", correct: "D", explanation: "Arka plan kuklaların üzerinde olduğu zemindir." },
+        { text: "Değişkenler sadece sayı saklayabilir.", correct: "Y", explanation: "Değişkenler metin veya sayı saklayabilir." },
+        { text: "Eğer bloğu bir koşul bloğudur.", correct: "D", explanation: "Eğer bloğu şarta bağlı çalışan koşul bloğudur." },
+        { text: "Sürekli tekrarla bloğu yalnızca bir kez çalışır.", correct: "Y", explanation: "Sürekli tekrarla program durana kadar tekrar eder." },
+        { text: "Kuklanın merkezi koordinatı X=0 Y=0'dır.", correct: "D", explanation: "Tam orta nokta (0,0) (not 8)." },
+        { text: "Git bloğu hareketi görünür şekilde yapar.", correct: "Y", explanation: "Git bloğu ışınlanma yapar, süzül görünür hareket sağlar (not 9)." },
+        { text: "Süzül bloğu hareketin görülmesini sağlar.", correct: "D", explanation: "Süzül belirtilen sürede yavaşça gider, görünür hareket." },
+        { text: "Puan değişkeni oyunlarda kullanılabilir.", correct: "D", explanation: "Puan değişkeni oyun skoru için kullanılır." },
+        { text: "Otobüs örneğinde araç sürekli sola gider.", correct: "Y", explanation: "Otobüs örneğinde sağa doğru gider ve sağ kenarda sahne değişir (not 12)." },
+        { text: "Algoritmalar adım adım çözümler içerir.", correct: "D", explanation: "Algoritma bir işin yapılış adımlarıdır." },
+        { text: "Costume değiştirerek animasyon yapılabilir.", correct: "D", explanation: "Costume 1 ve 2 arasında geçişle yürüme animasyonu." },
+        { text: "Puanı 1 yap komutu puanı sürekli artırır.", correct: "Y", explanation: "Puanı 1 yap sabitler, artırmaz. Artırmak için 'puanı 1 değiştir' kullanılır (not 16)." }
+    ];
+
+    // Boşluk doldurma 36-50 (doğru cevaplar)
+    const fillBlanks = [
+        { text: "mBlock _________ tabanlı bir programlama uygulamasıdır.", correct: "blok", explanation: "mBlock blok tabanlıdır." },
+        { text: "Programı başlatan blok _________ bayrak tıklandığında bloğudur.", correct: "yeşil", explanation: "Yeşil bayrak başlatma içindir." },
+        { text: "Programı durduran buton _________ renklidir.", correct: "kırmızı", explanation: "Kırmızı buton durdurma içindir." },
+        { text: "Kodlarla kontrol edilen karaktere _________ denir.", correct: "kukla", explanation: "Kukla hareket eden karakterdir." },
+        { text: "Oyunun geçtiği görsel ortama _________ denir.", correct: "arka plan", explanation: "Arka plan sahne olarak geçer." },
+        { text: "Puan, süre ve hız gibi bilgiler için _________ oluşturulur.", correct: "değişken", explanation: "Değişkenler artıp azalan değerler için." },
+        { text: "Şart gerçekleştiğinde çalışan blok _________ bloğudur.", correct: "eğer", explanation: "Eğer koşul bloğu şarta bağlı çalışır." },
+        { text: "Komutları sürekli tekrar eden blok _________ tekrarla bloğudur.", correct: "sürekli", explanation: "Sürekli tekrarla blok adı doğrudur." },
+        { text: "Kuklanın ekranın tam ortasındaki koordinatları X=___ ve Y=___ şeklindedir.", correct: "0,0", explanation: "Merkez (0,0) dır." },
+        { text: "Kuklayı aniden belirlenen yere götüren blok _________ bloğudur.", correct: "git", explanation: "Git anında ışınlar." },
+        { text: "Kuklayı belirli sürede hareket ettiren blok _________ bloğudur.", correct: "süzül", explanation: "Süzül hareketi yavaş yapar." },
+        { text: "Paint uygulamasında kalemi inceltmek için değer _________ kadar değiştirilmelidir.", correct: "-1", explanation: "-1 değiştir inceltir (not 11)." },
+        { text: "Yürüyüş animasyonunda costume 1 yerine costume ___ seçilmelidir.", correct: "2", explanation: "Costume 2 yürüme hissi verir." },
+        { text: "Ekmek alma algoritmasında 'Ekmek al' adımından sonra _________ adımı gelir.", correct: "ödeme yap", explanation: "Ekmek aldıktan sonra ödeme yapılır (not 10)." },
+        { text: "Yılan oyununda puanın artması için 'Puanı 1 _________ ' bloğu kullanılmalıdır.", correct: "değiştir", explanation: "Puanı 1 değiştir puanı artırır." }
+    ];
+
+    // tüm soruları birleştir
+    let allQuestions = [];
+    multipleChoice.forEach((q, idx) => { allQuestions.push({ type: "mc", data: q, userAnswer: null, idx }); });
+    trueFalse.forEach((q, idx) => { allQuestions.push({ type: "tf", data: q, userAnswer: null, idx }); });
+    fillBlanks.forEach((q, idx) => { allQuestions.push({ type: "fill", data: q, userAnswer: null, idx, isCorrectDropped: false }); });
+
+    let currentIndex = 0;
+    let wordBankMap = new Map(); // kelime -> DOM elementi referansı
+    let availableWordsSet = new Set();
+
+    // Kelime havuzu oluştur
+    const bankWords = ["blok", "yeşil", "kırmızı", "kukla", "arka plan", "değişken", "eğer", "sürekli", "0,0", "git", "süzül", "-1", "2", "ödeme yap", "değiştir"];
+    
+    function buildWordPool() {
+        const container = document.getElementById("dragWordsContainer");
+        container.innerHTML = "";
+        availableWordsSet.clear();
+        bankWords.forEach(word => {
+            const span = document.createElement("span");
+            span.textContent = word;
+            span.classList.add("drag-word");
+            span.setAttribute("data-value", word);
+            span.setAttribute("draggable", "true");
+            span.addEventListener("dragstart", handleDragStart);
+            span.addEventListener("dragend", handleDragEnd);
+            container.appendChild(span);
+            wordBankMap.set(word, span);
+            availableWordsSet.add(word);
+        });
+    }
+    
+    let draggedItem = null;
+    function handleDragStart(e) {
+        draggedItem = e.target.closest(".drag-word");
+        if (!draggedItem) return;
+        e.dataTransfer.setData("text/plain", draggedItem.getAttribute("data-value"));
+        e.dataTransfer.effectAllowed = "copy";
+        draggedItem.classList.add("dragging");
+    }
+    function handleDragEnd(e) {
+        if (draggedItem) draggedItem.classList.remove("dragging");
+        draggedItem = null;
+    }
+    
+    function attachDropTargets() {
+        const blanks = document.querySelectorAll(".fill-blank");
+        blanks.forEach(blank => {
+            blank.removeEventListener("dragover", dragOverHandler);
+            blank.removeEventListener("drop", dropHandler);
+            blank.addEventListener("dragover", dragOverHandler);
+            blank.addEventListener("drop", dropHandler);
+        });
+    }
+    function dragOverHandler(e) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }
+    
+    function dropHandler(e) {
+        e.preventDefault();
+        const targetBlank = e.target.closest(".fill-blank");
+        if (!targetBlank) return;
+        const qid = targetBlank.getAttribute("data-qid");
+        if (!qid) return;
+        const qIndex = parseInt(qid);
+        const question = allQuestions[qIndex];
+        if (!question || question.type !== "fill") return;
+        const droppedWord = e.dataTransfer.getData("text/plain");
+        if (!droppedWord) return;
+        const correctAns = question.data.correct;
+        const isCorrect = (droppedWord.trim().toLowerCase() === correctAns.trim().toLowerCase());
+        
+        if (isCorrect) {
+            // doğru: kelimeyi havuzdan kaldır
+            const wordElem = wordBankMap.get(droppedWord);
+            if (wordElem && availableWordsSet.has(droppedWord)) {
+                wordElem.classList.add("hidden-word");
+                wordElem.style.display = "none";
+                availableWordsSet.delete(droppedWord);
+            }
+            targetBlank.classList.add("dropped-correct");
+            targetBlank.classList.remove("dropped-wrong");
+            targetBlank.textContent = droppedWord;
+            question.userAnswer = droppedWord;
+            question.isCorrectDropped = true;
+            // açıklama ekle
+            showFeedbackForFill(targetBlank, question, true);
+        } else {
+            // yanlış: kelime havuzda kalır, sadece geri gitmez? yanlışsa geri gitsin (kelime havuzunda kalır)
+            targetBlank.classList.add("dropped-wrong");
+            targetBlank.classList.remove("dropped-correct");
+            targetBlank.textContent = droppedWord;
+            question.userAnswer = droppedWord;
+            question.isCorrectDropped = false;
+            showFeedbackForFill(targetBlank, question, false);
+        }
+        // cevap state'i güncelle
+    }
+    
+    function showFeedbackForFill(blankElem, question, isCorrect) {
+        let feedbackDiv = blankElem.parentNode.querySelector(".feedback-fill");
+        if (!feedbackDiv) {
+            feedbackDiv = document.createElement("div");
+            feedbackDiv.className = "feedback-fill explanation";
+            blankElem.parentNode.appendChild(feedbackDiv);
+        }
+        if (isCorrect) {
+            feedbackDiv.innerHTML = `✅ Doğru! <strong>${question.data.correct}</strong> — ${question.data.explanation}`;
+            feedbackDiv.style.color = "#1f6d49";
+        } else {
+            feedbackDiv.innerHTML = `❌ Yanlış. Doğru cevap: <strong>${question.data.correct}</strong>. ${question.data.explanation}`;
+            feedbackDiv.style.color = "#b33";
+        }
+    }
+    
+    // render soru
+    function renderCurrentQuestion() {
+        saveCurrentAnswerFromDOM();
+        const q = allQuestions[currentIndex];
+        const container = document.getElementById("questionsContainer");
+        if (!q) return;
+        let html = `<div class="question-card"><div class="question-text">${currentIndex+1}. ${q.data.text}</div>`;
+        if (q.type === "mc") {
+            html += `<div class="options">`;
+            q.data.options.forEach(opt => {
+                const letter = opt.charAt(0);
+                const isSelected = (q.userAnswer === letter);
+                html += `<div class="option ${isSelected ? 'selected' : ''}" data-val="${letter}">${opt}</div>`;
+            });
+            html += `</div>`;
+            if (q.userAnswer) {
+                const isCorrect = (q.userAnswer === q.data.correct);
+                const correctLetter = q.data.correct;
+                const explanationText = q.data.explanation;
+                html += `<div class="feedback" style="background:${isCorrect ? '#e0f3e8' : '#ffe6e5'}">${isCorrect ? '✅ Doğru! ' : '❌ Yanlış! '} ${explanationText} ${!isCorrect ? `Doğru seçenek: ${correctLetter}` : ''}</div>`;
+            }
+        } else if (q.type === "tf") {
+            const selected = q.userAnswer;
+            html += `<div class="tf-buttons">
+                        <div class="tf-btn ${selected === 'D' ? 'selected-true' : ''}" data-tf="D">✅ Doğru (D)</div>
+                        <div class="tf-btn ${selected === 'Y' ? 'selected-false' : ''}" data-tf="Y">❌ Yanlış (Y)</div>
+                    </div>`;
+            if (selected) {
+                const isCorrect = (selected === q.data.correct);
+                html += `<div class="feedback" style="background:${isCorrect ? '#e0f3e8' : '#ffe6e5'}">${isCorrect ? '✅ Doğru tespit! ' : '❌ Yanlış! '} ${q.data.explanation}</div>`;
+            }
+        } else if (q.type === "fill") {
+            const placeholder = "______";
+            const currentAnswer = q.userAnswer || "";
+            html += `<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;">
+                        <span>Cevap: </span>
+                        <span class="fill-blank" data-qid="${currentIndex}" style="min-width:140px;">${currentAnswer ? currentAnswer : placeholder}</span>
+                    </div>`;
+            if (q.userAnswer) {
+                const isCor = q.isCorrectDropped;
+                html += `<div class="feedback-fill explanation" style="margin-top:8px;">${isCor ? '✅ ' + q.data.explanation : '❌ Doğru cevap: ' + q.data.correct + '. ' + q.data.explanation}</div>`;
+            }
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+        // eventler
+        if (q.type === "mc") {
+            document.querySelectorAll(".option").forEach(opt => {
+                opt.addEventListener("click", () => {
+                    const val = opt.getAttribute("data-val");
+                    q.userAnswer = val;
+                    renderCurrentQuestion();
+                });
+            });
+        } else if (q.type === "tf") {
+            document.querySelectorAll(".tf-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const tfVal = btn.getAttribute("data-tf");
+                    q.userAnswer = tfVal;
+                    renderCurrentQuestion();
+                });
+            });
+        } else if (q.type === "fill") {
+            attachDropTargets();
+            // daha önce yanlış/doğru gösterimi için
+        }
+        document.getElementById("questionCounter").innerText = `Soru ${currentIndex+1} / ${allQuestions.length}`;
+        document.getElementById("prevBtn").disabled = (currentIndex === 0);
+        // kelime havuzu sadece fill soruları arasında (36-50 arası index: 35-49)
+        const wrapper = document.getElementById("wordPoolWrapper");
+        if (currentIndex >= 35 && currentIndex < 50) {
+            wrapper.style.display = "block";
+        } else {
+            wrapper.style.display = "none";
+        }
+    }
+    
+    function saveCurrentAnswerFromDOM() {
+        // özel gerek kalmadı render zaten userAnswer'i tutuyor.
+    }
+    
+    function nextQuestion() {
+        if (currentIndex < allQuestions.length-1) {
+            currentIndex++;
+            renderCurrentQuestion();
+        }
+    }
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+        }
+    }
+    
+    function init() {
+        buildWordPool();
+        renderCurrentQuestion();
+        document.getElementById("prevBtn").addEventListener("click", prevQuestion);
+        document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+    }
+    init();
+</script>
+</body>
+</html>
